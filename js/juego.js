@@ -1,6 +1,6 @@
 /* Pirates Mystery - el juego: titulo, jugadores, dialogos, cuaderno y orden de los turnos. ES5. */
 var PM = PM || {};
-PM.VERSION = 6;
+PM.VERSION = 8;
 
 (function () {
   var el = function (a, b, c) { return PM.el(a, b, c); };
@@ -13,6 +13,7 @@ PM.VERSION = 6;
   PM.anim = function (fn) { anims.push(fn); };
   PM.stage = function (sceneName, arg) {
     var root = PM.newScene();
+    root.removeAttribute('transform');
     anims = [];
     var sc = sceneName ? PM.scenes[sceneName](root, arg) : { update: function () {} };
     var t = 0;
@@ -124,26 +125,36 @@ PM.VERSION = 6;
     PM.bigText(r, 800, 115, 'Detective Notebook', 70);
     /* pistas encontradas */
     var clues = [];
-    if (G.known.sole) { clues.push('Footprint: ' + (c.soleClue === 'star' ? 'STAR sole' : 'ANCHOR sole')); }
-    PM.text(r, 800, 168, clues.length ? 'Clues: ' + clues.join('   \u2022   ') : 'No clues yet... keep investigating!', 36, '#1d3557');
-    var cards = [], cx = [330, 800, 1270], cy = [210, 520];
+    if (G.known.sole) { clues.push('Footprint: ' + (c.soleClue === 'star' ? 'STAR' : 'ANCHOR')); }
+    if (G.known.scarf) { clues.push('Sash thread: ' + c.scarfClue.toUpperCase()); }
+    if (G.heardText) { clues.push('Crackers: "' + G.heardText.replace(/Squawk! /g, '').replace(/ Squawk!/g, '').replace(' The map is mine! ', ' ... ') + '"'); }
+    if (G.known.bottle) { clues.push('Bottle: signed ' + PM.suspect(c.traitor).job.toUpperCase()); }
+    if (!clues.length) { PM.text(r, 800, 168, 'No clues yet... keep investigating!', 34, '#1d3557'); }
+    else if (clues.length <= 2) { PM.text(r, 800, 168, clues.join('  \u2022  '), 32, '#1d3557'); }
+    else {
+      PM.text(r, 800, 156, clues.slice(0, 2).join('  \u2022  '), 27, '#1d3557');
+      PM.text(r, 800, 190, clues.slice(2).join('  \u2022  '), 27, '#c1121f');
+    }
+    var cards = [], cx = [330, 800, 1270], cy = [215, 520];
     var focus = 0, ring = el('g', null, r), crossG = el('g', null, r);
     for (i = 0; i < 6; i++) {
       var s = PM.SUSPECTS[i], x = cx[i % 3], y = cy[Math.floor(i / 3)], g = el('g', null, r);
       el('rect', { x: x - 220, y: y, width: 440, height: 290, rx: 20, fill: '#fffbe8', stroke: '#8b5a2b', 'stroke-width': 4 }, g);
-      PM.drawSuspectBadge(g, s.id, x - 140, y + 95, 70, { scarf: c.scarf[s.id] });
+      PM.drawSuspectBadge(g, s.id, x - 150, y + 72, 56, { scarf: c.scarf[s.id] });
       PM.text(g, x + 50, y + 60, s.name, s.name.length > 12 ? 30 : 36, ink);
       PM.text(g, x + 50, y + 100, s.job, 28, '#6b4426');
       var lines = [];
       if (G.known.sole) { lines.push({ t: 'Boots: ' + (c.sole[s.id] === 'star' ? 'star' : 'anchor'), sole: c.sole[s.id] }); }
+      if (G.known.scarf) { lines.push({ t: 'Sash: ' + c.scarf[s.id] }); }
       var n = G.notes[s.id];
-      if (n) {
-        lines.push({ t: 'Was ' + PM.placeText(n.alibi) });
-        if (n.saw) { lines.push({ t: 'Saw ' + PM.suspect(n.saw).name + ' sneaking!', hot: true }); }
-      }
+      if (n && n.saw) { lines.push({ t: 'Saw ' + PM.suspect(n.saw).name + ' sneaking!', hot: true }); }
+      else if (n) { lines.push({ t: 'Night: ' + PM.placeText(n.alibi) }); }
+      if (G.known.alone) { lines.push(c.alone.indexOf(s.id) >= 0 ? { t: 'Afternoon: ALONE!', hot: true } : { t: 'Afternoon: fishing (seen)' }); }
+      if (G.secretShown && s.id === c.h1) { lines.push({ t: 'Secret: ' + PM.SECRET_SHORT[s.id][c.secret1], good: true }); }
       var k;
+      if (lines.length > 4) { lines = lines.slice(lines.length - 4); }
       for (k = 0; k < lines.length; k++) {
-        PM.text(g, x - 200, y + 200 + k * 34, lines[k].t, 26, lines[k].hot ? '#c1121f' : '#1d3557', { 'text-anchor': 'start' });
+        PM.text(g, x - 200, y + 160 + k * 31, lines[k].t, 25, lines[k].hot ? '#c1121f' : (lines[k].good ? '#2b9348' : '#1d3557'), { 'text-anchor': 'start' });
       }
       if (G.known.sole) { PM.drawSoleIcon(g, x + 175, y + 225, 0.3, c.sole[s.id]); }
       cards.push({ x: x, y: y, id: s.id });
@@ -217,16 +228,20 @@ PM.VERSION = 6;
     PM.bigText(r, 800, 140, 'PIRATES MYSTERY', 120);
     PM.text(r, 800, 225, 'Who is the traitor on The Stinky Cheese?', 42, '#1d3557');
     PM.music('shanty');
+    var saved = PM.loadSave();
     var opts = [{ t: 'New game', f: choosePlayers }, { t: 'Voice: ' + (PM.voiceOn ? 'ON' : 'OFF'), f: function () { PM.voiceOn = !PM.voiceOn; title(); } },
       { t: 'Music: ' + (PM.musicOn ? 'ON' : 'OFF'), f: function () { PM.musicOn = !PM.musicOn; PM.music(PM.musicOn ? 'shanty' : null); title(); } }];
+    if (saved && saved.act) {
+      opts.unshift({ t: 'Continue (Act ' + saved.act + ')', f: function () { G = saved; PM.story['act' + saved.act](G); } });
+    }
     var focus = 0, ring = el('g', null, r), i;
     for (i = 0; i < opts.length; i++) {
       var b = el('g', null, r);
-      el('rect', { x: 600, y: 320 + i * 120, width: 400, height: 90, rx: 30, fill: i === 0 ? '#e63946' : '#118ab2', stroke: ink, 'stroke-width': 6 }, b);
-      PM.text(b, 800, 380 + i * 120, opts[i].t, 48, '#fff');
+      el('rect', { x: 560, y: 300 + i * 112, width: 480, height: 90, rx: 30, fill: i === 0 ? '#e63946' : '#118ab2', stroke: ink, 'stroke-width': 6 }, b);
+      PM.text(b, 800, 360 + i * 112, opts[i].t, 46, '#fff');
       (function (f) { PM.clickable(b, f); }(opts[i].f));
     }
-    function draw() { PM.clear(ring); el('rect', { x: 586, y: 306 + focus * 120, width: 428, height: 118, rx: 38, fill: 'none', stroke: '#ffd23f', 'stroke-width': 10 }, ring); }
+    function draw() { PM.clear(ring); el('rect', { x: 546, y: 286 + focus * 112, width: 508, height: 118, rx: 38, fill: 'none', stroke: '#ffd23f', 'stroke-width': 10 }, ring); }
     draw();
     PM.onKey(function (k) {
       if (k === 'up') { focus = (focus + opts.length - 1) % opts.length; PM.sfx('move'); draw(); }

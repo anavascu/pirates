@@ -27,6 +27,7 @@ PM.PLACES = [
 ];
 
 PM.SOLES = ['star', 'anchor'];
+PM.SPOTS = { camp: 'at the beach camp', grove: 'in the coconut grove', falls: 'at the waterfall', lagoon: 'at the lagoon' };
 PM.SCARVES = ['red', 'blue'];
 
 PM.shuffle = function (a, rnd) {
@@ -60,6 +61,15 @@ PM.newCase = function (rnd) {
   c.witnesses = [others[0], others[1]];
   /* secreto inocente de h1 (se descubre en el acto 2) */
   c.secret1 = Math.floor(r() * 2);
+  c.secretOf = {};
+  for (i = 0; i < ids.length; i++) { c.secretOf[ids[i]] = Math.floor(r() * 2); }
+  c.secretOf[c.h1] = c.secret1;
+  /* acto 2, por la tarde: tres pescaban juntos en la laguna; otros tres estaban solos (nadie los vio) */
+  c.trio = PM.shuffle([c.h1, c.h2, c.rest[1]], r);
+  c.alone = PM.shuffle([c.traitor, c.decoy, c.rest[0]], r);
+  c.aloneAt = {};
+  var spots = PM.shuffle(['camp', 'grove', 'falls'], r);
+  for (i = 0; i < 3; i++) { c.aloneAt[c.alone[i]] = spots[i]; }
   return c;
 };
 
@@ -71,6 +81,7 @@ PM.candidates = function (c, known) {
     if (known.sole && c.sole[id] !== c.soleClue) { continue; }
     if (known.scarf && c.scarf[id] !== c.scarfClue) { continue; }
     if (known.voice && id !== c.traitor) { continue; }
+    if (known.alone && c.alone.indexOf(id) < 0) { continue; }
     if (known.cleared && known.cleared[id]) { continue; }
     out.push(id);
   }

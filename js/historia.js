@@ -90,7 +90,7 @@ PM.story = {};
       var texts = {
         gus: "I'm Greasy Gus, the cook! Mmm! Who wants fish soup? Extra fishy!",
         pete: 'Peeky Pete, the lookout! Me? Me! I see everything! Well... almost everything!',
-        nora: 'Nora Knots, navigator. Hmph. I never get lost.',
+        nora: 'Nora Knots, navigator. Well, well, well! I never get lost.',
         mop: "I'm Mop, the cabin boy! Oops! Sorry! Slippery floor!",
         pip: "I'm Pip! They found me in an apple barrel. Crunch, crunch!",
         johnny: 'Johnny Barnacle, the carpenter! Bang, bang! I fix everything!'
@@ -152,12 +152,16 @@ PM.story = {};
 
   /* ---------- Acto 1: a bordo de The Stinky Cheese ---------- */
   PM.story.act1 = function (G) {
+    PM.save(G, 1);
+    if (!G.twist1) { G.twist1 = Math.random() < 0.5 ? 'rival' : 'storm'; }
+    var g1 = G.games1 || (G.games1 = G.twist1 === 'storm' ? ['kitchen'] : PM.pickGames(['kitchen', 'slippery'], 1));
+    var g1b = G.twist1 === 'storm' ? 'slippery' : 'cannon';
     var steps = [
       function (next) { turn('Footprint Match', function (m, done) { PM.thinking.footprint(G, m, done); }, next); },
-      function (next) { turn('Kitchen Chaos', function (m, done) { game('kitchen', m, done); }, next); },
+      function (next) { turn(PM.GAME_TITLE[g1[0]], function (m, done) { game(g1[0], m, done); }, next); },
       function (next) { turn('Interrogate!', function (m, done) { PM.thinking.interrogate(G, m, done); }, next); },
       function (next) { twist(next); },
-      function (next) { turn('Cannon Blast!', function (m, done) { game('cannon', m, done); }, next); },
+      function (next) { turn(PM.GAME_TITLE[g1b], function (m, done) { game(g1b, m, done); }, next); },
       function (next) { turn('The Big Vote', function (m, done) { vote(done); }, next); },
       function () { end(); }
     ];
@@ -181,6 +185,7 @@ PM.story = {};
     }
     function twist(next) {
       PM.music('action');
+      if (G.twist1 === 'storm') { storm(next); return; }
       var sc = PM.stage('deck', false), rs = PM.drawRivalShip(sc.actors, '#5b2a86'), t0 = null;
       PM.anim(function (t) {
         if (t0 === null) { t0 = t; }
@@ -191,6 +196,26 @@ PM.story = {};
         { who: 'pete', id: 'twist_pete', text: "Ship ahoy! Ship ahoy! It's Captain Rotten Egg!" },
         { who: 'captain', id: 'twist_cap', text: 'To the cannons, me hearties! Fire!' }
       ], next);
+    }
+    function storm(next) {
+      var sc = PM.stage('deck', false);
+      var dark = el('rect', { x: 0, y: 0, width: 1600, height: 900, fill: '#1b263b', opacity: 0.55 }, sc.actors);
+      var rain = el('g', null, sc.actors), drops = [], q;
+      for (q = 0; q < 40; q++) { drops.push(el('line', { stroke: '#cfe8ff', 'stroke-width': 4, opacity: 0.7 }, rain)); }
+      var flash = el('rect', { x: 0, y: 0, width: 1600, height: 900, fill: '#fff', opacity: 0 }, sc.actors);
+      var cap = PM.drawCaptain(sc.actors, 700, 700, 0.6), lt = 0;
+      PM.anim(function (t, dt) {
+        var i;
+        for (i = 0; i < drops.length; i++) { var x = (i * 97 + t * 300) % 1700 - 50, y = (i * 211 + t * 1400) % 950 - 50; PM.set(drops[i], { x1: x, y1: y, x2: x - 20, y2: y + 50 }); }
+        PM.set(sc.root, { transform: 'rotate(' + (Math.sin(t * 1.6) * 3) + ',800,450)' });
+        PM.set(cap.g, { transform: 'translate(' + (700 + Math.sin(t * 1.6) * 40) + ',700) scale(0.6)' });
+        lt -= dt;
+        if (lt <= 0) { lt = 1.5 + Math.random() * 2; flash.setAttribute('opacity', 0.8); PM.sfx('boom'); setTimeout(function () { flash.setAttribute('opacity', 0); }, 120); }
+      });
+      PM.talk(sc.ui, [
+        { who: 'narrator', id: 'storm_n', text: 'Suddenly... a huge storm!' },
+        { who: 'captain', id: 'storm_cap', text: 'Hold on to your hats, me hearties! The deck is flooding!' }
+      ], function () { PM.set(sc.root, { transform: '' }); next(); });
     }
     function vote(done) {
       PM.music('mystery');
@@ -212,15 +237,7 @@ PM.story = {};
         PM.set(isl, { transform: 'translate(600,475) scale(' + (0.4 + 0.8 * k) + ')' });
       });
       PM.coinBox(sc.ui);
-      PM.talk(sc.ui, [{ who: 'narrator', id: 'act1_end', text: 'Land ho! Coconut Island is just ahead... The mystery continues!' }], function () {
-        el('rect', { x: 0, y: 0, width: 1600, height: 900, fill: 'rgba(0,0,0,0.55)' }, sc.ui);
-        PM.bigText(sc.ui, 800, 380, 'TO BE CONTINUED...', 110);
-        PM.text(sc.ui, 800, 480, 'Act 2 (Coconut Island) is coming soon!', 48, '#fff');
-        PM.text(sc.ui, 800, 560, 'Gold coins: ' + G.coins, 48, '#ffd23f');
-        PM.text(sc.ui, 800, 700, 'OK = back to the start', 40, '#fff');
-        PM.sfx('win');
-        PM.onKey(function (k) { if (k === 'ok') { PM.title(); } });
-      });
+      PM.talk(sc.ui, [{ who: 'narrator', id: 'act1_end', text: 'Land ho! Coconut Island is just ahead... The mystery continues!' }], function () { PM.story.act2(G); });
     }
   };
 }());

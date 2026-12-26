@@ -53,6 +53,7 @@ var PM = PM || {};
   };
   PM.newScene = function () {
     PM.clear(PM.root);
+    PM.root.removeAttribute('transform');
     PM.touchButtons = [];
     return PM.root;
   };
@@ -212,7 +213,11 @@ var PM = PM || {};
     if (PM.musicDuck) { PM.musicDuck(false); }
   };
   PM.say = function (id, fallbackText, onEnd) {
-    if (!PM.voiceOn) { if (onEnd) { onEnd(); } return; }
+    if (!PM.voiceOn) {
+      /* sin voz: dar tiempo a leer el texto */
+      if (onEnd) { setTimeout(onEnd, PM.fastText ? 0 : 1200 + (fallbackText ? fallbackText.length * 55 : 0)); }
+      return;
+    }
     if (current) { try { current.pause(); } catch (e1) {} current = null; }
     var a = new Audio('audio/voz/' + id + '.mp3?v=' + (PM.VERSION || 1)), done = false;
     PM.speaking = true;

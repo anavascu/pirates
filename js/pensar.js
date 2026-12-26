@@ -104,7 +104,7 @@ PM.thinking = {};
   };
 
   /* ---------- Interrogate!: preguntar a los sospechosos ---------- */
-  var TIC = { gus: 'Mmm!', pete: 'Me? Me?', nora: 'Hmph.', mop: 'Oops! I mean...', pip: 'Crunch crunch...', johnny: 'Bang, bang!' };
+  var TIC = { gus: 'Mmm!', pete: 'Me? Me?', nora: 'Well, well, well!', mop: 'Oops! I mean...', pip: 'Crunch crunch...', johnny: 'Bang, bang!' };
   var NOTHING = {
     gus: 'I saw nothing. I was dreaming about cheese soup.',
     pete: 'I saw a fish wearing a hat! I think it was a dream.',

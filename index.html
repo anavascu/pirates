@@ -2,16 +2,32 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>Pirates Mystery</title>
 <style>
-  html, body { margin: 0; height: 100%; background: #1fb5c9; font-family: Georgia, serif; }
-  .box { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; color: #fff; }
-  h1 { font-size: 3.2em; margin: 0 0 0.3em; text-shadow: 3px 3px 0 #0b5d73; }
-  p { font-size: 1.6em; margin: 0; color: #fff6c9; }
+html, body { margin: 0; padding: 0; background: #06464f; overflow: hidden; height: 100%; }
+#stage { display: block; margin: 0 auto; background: #0fb3b8; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: none; }
+text { pointer-events: none; }
+#rotate { display: none; position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: #06464f; color: #ffd23f; font: bold 32px Arial, sans-serif; text-align: center; padding-top: 40vh; }
+@media (orientation: portrait) and (max-width: 900px) { #rotate { display: block; } }
 </style>
 </head>
 <body>
-<div class="box"><h1>Pirates Mystery</h1><p>Coming soon... Ahoy!</p></div>
+<div id="rotate">Turn your phone sideways &#8635;</div>
+<svg id="stage" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="js/base.js?v=6"></script>
+<script src="js/musica.js?v=6"></script>
+<script src="js/familia.js?v=6"></script>
+<script src="js/personajes.js?v=6"></script>
+<script src="js/sospechosos.js?v=6"></script>
+<script src="js/escenas.js?v=6"></script>
+<script src="js/misterio.js?v=6"></script>
+<script src="js/mj_rope.js?v=6"></script>
+<script src="js/mj_kitchen.js?v=6"></script>
+<script src="js/mj_cannon.js?v=6"></script>
+<script src="js/mj_snore.js?v=6"></script>
+<script src="js/pensar.js?v=6"></script>
+<script src="js/historia.js?v=6"></script>
+<script src="js/juego.js?v=6"></script>
 </body>
 </html>

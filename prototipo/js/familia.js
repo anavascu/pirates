@@ -20,8 +20,8 @@ PM.member = function (id) {
 /* Dificultad segun la edad: 1 (Ander) ... 3 (adultos) */
 PM.difficulty = function (m) {
   if (m.age <= 4) { return 1; }
-  if (m.age <= 6) { return 1.7; }
-  if (m.age <= 8) { return 2.2; }
+  if (m.age <= 6) { return 2.4; }
+  if (m.age <= 8) { return 2.7; }
   return 3;
 };
 

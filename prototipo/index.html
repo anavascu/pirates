@@ -8,15 +8,18 @@
 html, body { margin: 0; padding: 0; background: #06464f; overflow: hidden; height: 100%; }
 #stage { display: block; margin: 0 auto; background: #0fb3b8; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: none; }
 text { pointer-events: none; }
+#rotate { display: none; position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: #06464f; color: #ffd23f; font: bold 32px Arial, sans-serif; text-align: center; padding-top: 40vh; }
+@media (orientation: portrait) and (max-width: 900px) { #rotate { display: block; } }
 </style>
 </head>
 <body>
+<div id="rotate">Turn your phone sideways ↻</div>
 <svg id="stage" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg"></svg>
-<script src="js/base.js?v=2"></script>
-<script src="js/familia.js?v=2"></script>
-<script src="js/personajes.js?v=2"></script>
-<script src="js/mj_cannon.js?v=2"></script>
-<script src="js/mj_snore.js?v=2"></script>
-<script src="js/proto.js?v=2"></script>
+<script src="js/base.js?v=3"></script>
+<script src="js/familia.js?v=3"></script>
+<script src="js/personajes.js?v=3"></script>
+<script src="js/mj_cannon.js?v=3"></script>
+<script src="js/mj_snore.js?v=3"></script>
+<script src="js/proto.js?v=3"></script>
 </body>
 </html>

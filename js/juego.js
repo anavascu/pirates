@@ -1,6 +1,6 @@
 /* Pirates Mystery - el juego: titulo, jugadores, dialogos, cuaderno y orden de los turnos. ES5. */
 var PM = PM || {};
-PM.VERSION = 8;
+PM.VERSION = 9;
 
 (function () {
   var el = function (a, b, c) { return PM.el(a, b, c); };
@@ -224,9 +224,9 @@ PM.VERSION = 8;
   function title() {
     PM.stopVoice();
     var sc = PM.stage('port'), r = sc.ui;
-    el('rect', { x: 330, y: 20, width: 940, height: 250, rx: 40, fill: 'rgba(255,251,232,0.92)', stroke: ink, 'stroke-width': 8 }, r);
-    PM.bigText(r, 800, 140, 'PIRATES MYSTERY', 120);
-    PM.text(r, 800, 225, 'Who is the traitor on The Stinky Cheese?', 42, '#1d3557');
+    el('rect', { x: 290, y: 100, width: 1020, height: 245, rx: 40, fill: 'rgba(255,251,232,0.92)', stroke: ink, 'stroke-width': 8 }, r);
+    PM.bigText(r, 800, 235, 'PIRATES MYSTERY', 110);
+    PM.text(r, 800, 310, 'Who is the traitor on The Stinky Cheese?', 42, '#1d3557');
     PM.music('shanty');
     var saved = PM.loadSave();
     var opts = [{ t: 'New game', f: choosePlayers }, { t: 'Voice: ' + (PM.voiceOn ? 'ON' : 'OFF'), f: function () { PM.voiceOn = !PM.voiceOn; title(); } },
@@ -237,11 +237,11 @@ PM.VERSION = 8;
     var focus = 0, ring = el('g', null, r), i;
     for (i = 0; i < opts.length; i++) {
       var b = el('g', null, r);
-      el('rect', { x: 560, y: 300 + i * 112, width: 480, height: 90, rx: 30, fill: i === 0 ? '#e63946' : '#118ab2', stroke: ink, 'stroke-width': 6 }, b);
-      PM.text(b, 800, 360 + i * 112, opts[i].t, 46, '#fff');
+      el('rect', { x: 560, y: 368 + i * 104, width: 480, height: 90, rx: 30, fill: i === 0 ? '#e63946' : '#118ab2', stroke: ink, 'stroke-width': 6 }, b);
+      PM.text(b, 800, 428 + i * 104, opts[i].t, 46, '#fff');
       (function (f) { PM.clickable(b, f); }(opts[i].f));
     }
-    function draw() { PM.clear(ring); el('rect', { x: 546, y: 286 + focus * 112, width: 508, height: 118, rx: 38, fill: 'none', stroke: '#ffd23f', 'stroke-width': 10 }, ring); }
+    function draw() { PM.clear(ring); el('rect', { x: 546, y: 354 + focus * 104, width: 508, height: 118, rx: 38, fill: 'none', stroke: '#ffd23f', 'stroke-width': 10 }, ring); }
     draw();
     PM.onKey(function (k) {
       if (k === 'up') { focus = (focus + opts.length - 1) % opts.length; PM.sfx('move'); draw(); }

@@ -7,7 +7,7 @@ PM.games.cannon = {
   start: function (member, onEnd) {
     var root = PM.newScene(), el = PM.el, d = PM.difficulty(member);
     var TIME = 45, SEA = 700, PX = 300, PY = 650, POWER = 1060, G = 1000;
-    var st = { t: 0, left: TIME, angle: 38, score: 0, combo: 0, hits: 0, shipHits: 0, ships: 0, cool: 0, playing: false, over: false, balls: [] };
+    var st = { t: 0, left: TIME, angle: 38, score: 0, combo: 0, hits: 0, shipHits: 0, ships: 0, cool: 0, playing: false, over: false, balls: [], wind: 0, windLv: 0 };
 
     /* --- cielo y mar --- */
     var defs = el('defs', null, root);
@@ -44,6 +44,9 @@ PM.games.cannon = {
       var sp = (40 + 45 * d) * (1 + 0.3 * (st.ships - 1));
       shipVX = -sp;
       ship.holes = el('g', null, ship.g);
+      /* cada barco nuevo es mas pequeno (mas dificil de acertar) */
+      shipSc = d <= 1 ? 1 : Math.max(0.6, 1 - 0.1 * (st.ships - 1));
+      newWind();
     }
     var gull = PM.drawGull(root), gullX = -200, gullY = 250, gullOn = false, gullT = 6;
     PM.set(gull, { style: 'display:none' });
@@ -54,7 +57,21 @@ PM.games.cannon = {
     /* --- trayectoria de ayuda (mas larga para los pequenos) --- */
     var aim = el('g', null, root), dots = [], NDOT = 16;
     for (i = 0; i < NDOT; i++) { dots.push(el('circle', { r: 7, fill: '#fff', stroke: '#3a1d00', 'stroke-width': 2 }, aim)); }
-    var aimLen = d <= 1 ? 1 : (d < 2.5 ? 0.55 : 0.3);
+    var aimLen = d <= 1 ? 0.6 : (d < 2.5 ? 0.3 : 0);
+    /* viento: empuja la bala a un lado; cambia con cada barco y de vez en cuando */
+    var shipSc = 1, windT = 8;
+    var windG = el('g', { transform: 'translate(800,170)' }, root);
+    el('rect', { x: -4, y: -10, width: 8, height: 90, fill: '#6b3e1f' }, windG);
+    var windFlag = el('path', { fill: '#ff6b6b', stroke: '#3a1d00', 'stroke-width': 4 }, windG);
+    var windTx = PM.text(windG, 0, 118, '', 34, '#1d3557');
+    function newWind() {
+      var lv = d <= 1 ? Math.floor(Math.random() * 2) : Math.floor(Math.random() * 4);
+      var dir = Math.random() < 0.5 ? -1 : 1;
+      st.windLv = lv;
+      st.wind = lv * dir * (55 + 15 * d);
+      windTx.textContent = lv === 0 ? 'No wind' : (dir < 0 ? '\u25c0\u25c0\u25c0'.substr(0, lv) + ' WIND' : 'WIND ' + '\u25b6\u25b6\u25b6'.substr(0, lv));
+      windT = PM.rand(7, 11);
+    }
 
     /* --- nuestro barco (The Stinky Cheese): barandilla de queso --- */
     var deck = el('g', null, root);
@@ -100,7 +117,7 @@ PM.games.cannon = {
       PM.set(barrel, { transform: 'translate(' + PX + ',' + PY + ') rotate(' + (-st.angle) + ')' });
       var m = muzzle(), a = rad(), vx = POWER * Math.cos(a), vy = -POWER * Math.sin(a), tMax = 2.2 * aimLen, k;
       for (k = 0; k < NDOT; k++) {
-        var t = (k + 1) / NDOT * tMax, x = m.x + vx * t, y = m.y + vy * t + 0.5 * G * t * t;
+        var t = (k + 1) / NDOT * tMax, x = m.x + vx * t + (d <= 1 ? 0.5 * st.wind * t * t : 0), y = m.y + vy * t + 0.5 * G * t * t;
         PM.set(dots[k], { cx: x, cy: y, style: (y < SEA && st.playing) ? '' : 'display:none', opacity: 1 - k / NDOT * 0.7 });
       }
     }
@@ -235,7 +252,12 @@ PM.games.cannon = {
       }
       var bob = Math.sin(st.t * 1.7) * 14, tilt = Math.sin(st.t * 1.3) * 4 + (shipSink > 0 ? shipSink * 25 : 0);
       var shipY = SEA + 25 + bob + (shipSink > 0 ? shipSink * shipSink * 160 : 0);
-      PM.set(ship.g, { transform: 'translate(' + shipX + ',' + shipY + ') rotate(' + tilt + ')' });
+      PM.set(ship.g, { transform: 'translate(' + shipX + ',' + shipY + ') rotate(' + tilt + ') scale(' + shipSc + ')' });
+      /* banderin del viento */
+      var wl = st.wind * 0.9, wv = Math.sin(st.t * 9) * 6;
+      PM.set(windFlag, { d: st.windLv ? 'M0,-10 Q' + (wl / 2) + ',' + (wv - 4) + ' ' + wl + ',' + (10 + wv) + ' Q' + (wl / 2) + ',' + (wv + 22) + ' 0,40 Z' : 'M0,-10 L14,15 L0,40 Z' });
+      windT -= dt;
+      if (windT <= 0) { newWind(); }
       if (ship.jump > 0) {
         ship.jump -= dt * 2;
         PM.set(ship.pirate, { transform: 'translate(-110,' + (-60 - Math.sin((1 - Math.max(0, ship.jump)) * Math.PI) * 70) + ')' });
@@ -252,11 +274,12 @@ PM.games.cannon = {
       for (j = st.balls.length - 1; j >= 0; j--) {
         var b = st.balls[j], done = false;
         b.vy += G * dt;
+        b.vx += st.wind * dt;
         b.x += b.vx * dt;
         b.y += b.vy * dt;
         PM.set(b.node, { cx: b.x, cy: b.y });
         if (gullOn && Math.abs(b.x - gullX) < 60 && Math.abs(b.y - gullY) < 50) { hitGull(b); done = true; }
-        else if (shipSink === 0 && Math.abs(b.x - shipX) < 175 - 25 * (d - 1) && b.y > shipY - 260 && b.y < shipY + 40 && b.vy > -200) { hitShip(b); done = true; }
+        else if (shipSink === 0 && Math.abs(b.x - shipX) < (165 - 20 * (d - 1)) * shipSc && b.y > shipY - 250 * shipSc && b.y < shipY + 40 * shipSc && b.vy > -200) { hitShip(b); done = true; }
         else if (b.y > SEA + 10 || b.x > 1700) { miss(b); done = true; }
         if (done) { fx.removeChild(b.node); st.balls.splice(j, 1); }
       }

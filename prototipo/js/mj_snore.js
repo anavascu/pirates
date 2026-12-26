@@ -33,6 +33,74 @@ PM.games.snore = {
       var c1 = el('path', { d: 'M-40,0 L-25,-110 L-5,0 Z M-10,0 L10,-150 L30,0 Z M25,0 L45,-90 L60,0 Z', fill: '#6ee7ff', stroke: '#1d1238', 'stroke-width': 5, 'stroke-linejoin': 'round' }, cg);
       crystals.push({ glow: glow, c: c1 });
     }
+    /* decorados animados */
+    var deco = [];
+    /* murcielagos dormidos colgando (graciosos) */
+    var bats = [];
+    function bat(x, y, sc) {
+      var bg2 = el('g', { transform: 'translate(' + x + ',' + y + ') scale(' + sc + ')' }, root);
+      el('line', { x1: 0, y1: -40, x2: 0, y2: -14, stroke: '#1d1238', 'stroke-width': 4 }, bg2);
+      var bb = el('g', null, bg2);
+      el('path', { d: 'M-8,-14 Q-40,-10 -36,30 Q-20,20 -8,30 Z M8,-14 Q40,-10 36,30 Q20,20 8,30 Z', fill: '#7d5ba6', stroke: '#1d1238', 'stroke-width': 4 }, bb);
+      el('ellipse', { cx: 0, cy: 12, rx: 15, ry: 24, fill: '#9b7bc4', stroke: '#1d1238', 'stroke-width': 4 }, bb);
+      el('path', { d: 'M-7,24 q3,3 6,0 M1,24 q3,3 6,0', fill: 'none', stroke: '#1d1238', 'stroke-width': 3 }, bb);
+      el('path', { d: 'M-12,-8 l-4,-10 l8,6 M12,-8 l4,-10 l-8,6', fill: '#9b7bc4', stroke: '#1d1238', 'stroke-width': 3 }, bb);
+      bats.push({ b: bb, z: 0 });
+    }
+    bat(230, 150, 1);
+    bat(560, 110, 0.8);
+    bat(1070, 120, 0.9);
+    bat(1360, 160, 1.1);
+    deco.push(function (t) {
+      var q;
+      for (q = 0; q < bats.length; q++) {
+        var awake = st.state === 'awake';
+        PM.set(bats[q].b, { transform: awake ? 'rotate(' + (Math.sin(t * 25 + q) * 12) + ',0,-14) scale(1.1)' : 'rotate(' + (Math.sin(t * 1.2 + q) * 6) + ',0,-14) scale(1,' + (1 + Math.sin(t * 2 + q) * 0.04) + ')' });
+      }
+    });
+    /* farolillo que parpadea */
+    var lant = el('g', { transform: 'translate(1150,40)' }, root);
+    el('line', { x1: 0, y1: 0, x2: 0, y2: 90, stroke: '#1d1238', 'stroke-width': 4 }, lant);
+    var lglow = el('circle', { cx: 0, cy: 125, r: 70, fill: '#ffd166', opacity: 0.3 }, lant);
+    el('rect', { x: -22, y: 92, width: 44, height: 60, rx: 10, fill: '#ffe08a', stroke: '#3a1d00', 'stroke-width': 5 }, lant);
+    el('path', { d: 'M-26,92 h52 l-10,-12 h-32 z', fill: '#6b3e1f', stroke: '#3a1d00', 'stroke-width': 4 }, lant);
+    deco.push(function (t) {
+      PM.set(lglow, { opacity: 0.25 + Math.abs(Math.sin(t * 7) * Math.sin(t * 3)) * 0.2 });
+      PM.set(lant, { transform: 'translate(1150,40) rotate(' + (Math.sin(t * 1.1) * 4) + ')' });
+    });
+    /* setas que brillan */
+    var shrooms = [], spos = [[60, GROUND - 5, '#ff7ad9'], [330, GROUND - 25, '#7cf5ff'], [1010, GROUND - 22, '#b4ff7a'], [1290, GROUND - 18, '#ff7ad9'], [1560, GROUND - 20, '#7cf5ff']];
+    var shroomG = el('g', null, root);
+    for (i = 0; i < spos.length; i++) {
+      var sg = el('g', { transform: 'translate(' + spos[i][0] + ',' + spos[i][1] + ')' }, shroomG);
+      var sglow = el('circle', { cx: 0, cy: -30, r: 45, fill: spos[i][2], opacity: 0.25 }, sg);
+      el('rect', { x: -7, y: -30, width: 14, height: 30, rx: 6, fill: '#fffbe8', stroke: '#1d1238', 'stroke-width': 3 }, sg);
+      el('path', { d: 'M-30,-28 Q0,-68 30,-28 Z', fill: spos[i][2], stroke: '#1d1238', 'stroke-width': 4 }, sg);
+      el('circle', { cx: -8, cy: -42, r: 5, fill: '#fff', opacity: 0.8 }, sg);
+      el('circle', { cx: 10, cy: -36, r: 4, fill: '#fff', opacity: 0.8 }, sg);
+      shrooms.push(sglow);
+    }
+    deco.push(function (t) {
+      var q;
+      for (q = 0; q < shrooms.length; q++) { shrooms[q].setAttribute('opacity', 0.15 + (Math.sin(t * 2 + q * 1.3) + 1) * 0.15); }
+    });
+    /* gotas que caen de las estalactitas */
+    var drops = [];
+    for (i = 0; i < 3; i++) {
+      drops.push({ n: el('path', { d: 'M0,-12 Q8,2 0,8 Q-8,2 0,-12 Z', fill: '#9be7ff', stroke: '#1d1238', 'stroke-width': 2 }, root), x: 0, y: 0, v: 0, w: PM.rand(0.5, 3) });
+    }
+    deco.push(function (t, dt) {
+      var q;
+      for (q = 0; q < drops.length; q++) {
+        var dr = drops[q];
+        if (dr.w > 0) { dr.w -= dt; if (dr.w <= 0) { dr.x = 50 + Math.floor(Math.random() * 13) * 120 + 35; dr.y = 80; dr.v = 0; } dr.n.setAttribute('opacity', 0); continue; }
+        dr.v += 900 * dt;
+        dr.y += dr.v * dt;
+        dr.n.setAttribute('opacity', 1);
+        PM.set(dr.n, { transform: 'translate(' + dr.x + ',' + dr.y + ')' });
+        if (dr.y > GROUND - 20) { dr.w = PM.rand(1, 3.5); PM.popText(root, dr.x, GROUND - 30, 'plip', 26, '#9be7ff'); }
+      }
+    });
     /* ojos de la cueva */
     var face = el('g', { transform: 'translate(800,300)' }, root);
     var eyes = [], j;
@@ -53,6 +121,7 @@ PM.games.snore = {
     /* --- camino, monedas y gemas --- */
     el('path', { d: 'M0,' + (GROUND - 10) + ' Q400,' + (GROUND - 40) + ' 800,' + (GROUND - 15) + ' T1600,' + (GROUND - 20) + ' L1600,900 L0,900 Z', fill: '#6b4a2b', stroke: '#2a1a0c', 'stroke-width': 8 }, root);
     el('path', { d: 'M0,' + (GROUND + 40) + ' Q400,' + (GROUND + 20) + ' 800,' + (GROUND + 45) + ' T1600,' + (GROUND + 35) + ' L1600,900 L0,900 Z', fill: '#563a20' }, root);
+    root.appendChild(shroomG);
     var items = el('g', null, root), coins = [], gems = [];
     for (i = X0 + 90; i < XEND - 40; i += 95) {
       coins.push({ x: i, g: PM.drawCoin(items, i, GROUND - 40, 20), got: false });
@@ -71,6 +140,16 @@ PM.games.snore = {
     el('rect', { x: -12, y: -95, width: 24, height: 30, fill: '#ffd23f', stroke: '#3a1d00', 'stroke-width': 5 }, chest);
 
     /* jugador */
+    /* luciernagas */
+    var flies = [];
+    for (i = 0; i < 10; i++) { flies.push(el('circle', { r: 6, fill: '#fff68f' }, root)); }
+    deco.push(function (t) {
+      var q;
+      for (q = 0; q < flies.length; q++) {
+        var fxx = 160 + q * 140 + Math.sin(t * 0.7 + q * 2.1) * 70, fyy = 420 + Math.sin(t * 0.9 + q) * 130 + (q % 3) * 40;
+        PM.set(flies[q], { cx: fxx, cy: fyy, opacity: 0.4 + (Math.sin(t * 4 + q) + 1) * 0.3 });
+      }
+    });
     var who = el('g', null, root);
     var scale = member.kid ? 0.62 : 0.55;
     var pl = PM.drawPirate(who, member, 0, 0, scale), scared = null;
@@ -150,6 +229,8 @@ PM.games.snore = {
 
     function update(dt) {
       st.t += dt;
+      var dq;
+      for (dq = 0; dq < deco.length; dq++) { deco[dq](st.t, dt); }
       var k;
       /* ojos y respiracion */
       var target = st.state === 'awake' ? 1 : (st.state === 'warn' ? 0.35 : (st.state === 'snort' ? 0.6 : 0));

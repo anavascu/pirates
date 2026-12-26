@@ -29,7 +29,43 @@ PM.games.cannon = {
       cl.push({ g: c, x: i * 450 + 100, y: 90 + (i % 2) * 110, v: 12 + i * 5 });
     }
     el('rect', { x: 0, y: SEA - 10, width: 1600, height: 220, fill: 'url(#cbSea)' }, root);
+    /* decorados animados: cada funcion se llama en cada fotograma */
+    var deco = [];
+    /* islas lejanas con palmeras que se mecen */
+    var isl = el('g', null, root);
+    el('path', { d: 'M560,700 Q640,640 760,650 Q860,655 900,700 Z', fill: '#ffe08a', stroke: '#c99a2e', 'stroke-width': 5 }, isl);
+    el('path', { d: 'M1040,700 Q1080,662 1150,668 Q1200,672 1220,700 Z', fill: '#ffe08a', stroke: '#c99a2e', 'stroke-width': 5 }, isl);
+    var palms = [PM.drawPalm(isl, 660, 660, 0.55), PM.drawPalm(isl, 760, 655, 0.7), PM.drawPalm(isl, 1130, 672, 0.45)];
+    var hut = el('g', { transform: 'translate(820,660)' }, isl);
+    el('rect', { x: -22, y: -30, width: 44, height: 30, fill: '#c98b4b', stroke: '#2a1200', 'stroke-width': 3 }, hut);
+    el('path', { d: 'M-32,-28 L0,-55 L32,-28 Z', fill: '#e9c46a', stroke: '#2a1200', 'stroke-width': 3 }, hut);
+    deco.push(function (t) {
+      var q;
+      for (q = 0; q < palms.length; q++) { PM.set(palms[q].top, { transform: 'translate(16,-160) rotate(' + (Math.sin(t * 1.4 + q) * 6) + ')' }); }
+    });
+    /* bandada de gaviotas lejanas */
+    var flock = el('g', null, root), birds = [];
+    for (i = 0; i < 4; i++) {
+      var bd = el('path', { d: 'M-14,0 Q-7,-9 0,0 Q7,-9 14,0', fill: 'none', stroke: '#2b4c6f', 'stroke-width': 4, 'stroke-linecap': 'round' }, flock);
+      birds.push({ n: bd, x: 300 + i * 60, y: 300 + (i % 2) * 30 });
+    }
+    deco.push(function (t) {
+      var q, fl = Math.sin(t * 8) * 0.35 + 1;
+      for (q = 0; q < birds.length; q++) {
+        var bx = (birds[q].x + t * 45) % 1900 - 150;
+        PM.set(birds[q].n, { transform: 'translate(' + bx + ',' + (birds[q].y + Math.sin(t * 2 + q) * 10) + ') scale(1,' + fl + ')' });
+      }
+    });
     var waveBack = el('path', { fill: '#2ee6d6', opacity: 0.8 }, root);
+    /* destellos en el agua */
+    var sparks = el('g', null, root), sp = [];
+    for (i = 0; i < 14; i++) {
+      sp.push(el('path', { d: 'M0,-9 L3,0 L0,9 L-3,0 Z M-9,0 L0,3 L9,0 L0,-3 Z', fill: '#fff', transform: 'translate(' + (560 + (i * 263) % 1040) + ',' + (730 + (i * 47) % 150) + ')' }, sparks));
+    }
+    deco.push(function (t) {
+      var q;
+      for (q = 0; q < sp.length; q++) { sp[q].setAttribute('opacity', Math.max(0, Math.sin(t * 2.5 + q * 1.7))); }
+    });
 
     /* --- barco rival --- */
     var shipLayer = el('g', null, root);
@@ -53,6 +89,32 @@ PM.games.cannon = {
 
     var waveFront = el('path', { fill: '#11b3b8' }, root);
     var fx = el('g', null, root);
+    /* peces y delfin que saltan */
+    var jumpers = [];
+    function makeFish(color, sc) {
+      var f = el('g', { style: 'display:none' }, fx);
+      el('ellipse', { cx: 0, cy: 0, rx: 34, ry: 16, fill: color, stroke: '#2a1200', 'stroke-width': 4 }, f);
+      el('path', { d: 'M28,0 L52,-16 L52,16 Z', fill: color, stroke: '#2a1200', 'stroke-width': 4 }, f);
+      el('circle', { cx: -16, cy: -4, r: 4, fill: '#111' }, f);
+      jumpers.push({ g: f, t: -PM.rand(1, 5), sc: sc, x: 0 });
+    }
+    makeFish('#ff9f1c', 1);
+    makeFish('#ff5d8f', 0.8);
+    makeFish('#7c83fd', 1.6);
+    deco.push(function (t, dt) {
+      var q;
+      for (q = 0; q < jumpers.length; q++) {
+        var jf = jumpers[q];
+        jf.t += dt;
+        if (jf.t < 0) { continue; }
+        if (jf.t === dt || !jf.x) { jf.x = PM.rand(600, 1450); jf.dir = Math.random() < 0.5 ? -1 : 1; }
+        var k = jf.t / 1.1;
+        if (k >= 1) { jf.t = -PM.rand(2, 6); jf.x = 0; jf.g.setAttribute('style', 'display:none'); if (Math.random() < 0.5) { splash(jf.x2, SEA + 20, false); } continue; }
+        jf.x2 = jf.x + jf.dir * 220 * k;
+        jf.g.setAttribute('style', '');
+        PM.set(jf.g, { transform: 'translate(' + jf.x2 + ',' + (SEA + 30 - Math.sin(k * Math.PI) * 170 * jf.sc) + ') rotate(' + (jf.dir * (k * 160 - 80)) + ') scale(' + (-jf.dir * jf.sc) + ',' + jf.sc + ')' });
+      }
+    });
 
     /* --- trayectoria de ayuda (mas larga para los pequenos) --- */
     var aim = el('g', null, root), dots = [], NDOT = 16;
@@ -86,6 +148,30 @@ PM.games.cannon = {
     /* jugador */
     var who = el('g', null, root);
     var pl = PM.drawPirate(who, member, 120, 780, 0.72);
+    /* banderines de colores */
+    var bunt = el('g', null, root), flags = [], cols = ['#e63946', '#ffd23f', '#2ec4b6', '#8e44ad', '#ff9f1c', '#1b98e0'];
+    el('path', { d: 'M-10,115 Q260,245 560,135', fill: 'none', stroke: '#6b3e1f', 'stroke-width': 5 }, bunt);
+    for (i = 0; i < 9; i++) {
+      var fxp = 20 + i * 62, fyp = 115 + Math.sin((i + 0.5) / 9 * Math.PI) * 95 - i * 2;
+      flags.push(el('path', { d: 'M-18,0 L18,0 L0,40 Z', fill: cols[i % cols.length], stroke: '#3a1d00', 'stroke-width': 3, transform: 'translate(' + fxp + ',' + fyp + ')' }, bunt));
+      flags[i].bx = fxp;
+      flags[i].by = fyp;
+    }
+    deco.push(function (t) {
+      var q;
+      for (q = 0; q < flags.length; q++) { PM.set(flags[q], { transform: 'translate(' + flags[q].bx + ',' + flags[q].by + ') rotate(' + (Math.sin(t * 3 + q) * 10) + ')' }); }
+    });
+    /* el capitan, descalzo, y Crackers en la barandilla */
+    var cap = PM.drawCaptain(root, 540, 830, 0.5), capJump = 0;
+    var parrot = PM.drawParrot(root, 440, 742, 0.75);
+    deco.push(function (t, dt) {
+      var y = 0;
+      if (capJump > 0) { capJump -= dt * 2.2; y = Math.sin(Math.max(0, capJump) * Math.PI) * 50; }
+      PM.set(cap.g, { transform: 'translate(540,' + (830 - y) + ') scale(0.5)' });
+      PM.set(cap.stink, { transform: 'translate(' + (Math.sin(t * 3) * 6) + ',' + (Math.sin(t * 2) * 5) + ')' });
+      PM.set(parrot.body, { transform: 'rotate(' + (Math.sin(t * 2.4) * 5) + ',0,-10)' });
+    });
+    function squawk(s2) { PM.speech(root, 420, 600, s2, 1.2); }
     /* canon */
     var cannon = el('g', null, root);
     var barrel = el('g', null, cannon);
@@ -129,6 +215,7 @@ PM.games.cannon = {
       b.node = el('circle', { cx: b.x, cy: b.y, r: 18, fill: '#1b1b22', stroke: '#000', 'stroke-width': 3 }, fx);
       st.balls.push(b);
       PM.sfx('boom');
+      if (Math.random() < 0.3) { squawk(Math.random() < 0.5 ? 'Squawk!' : 'BOOM!'); }
       PM.set(flash, { cx: m.x, cy: m.y, r: 60 });
       setTimeout(function () { PM.set(flash, { r: 0 }); }, 90);
       /* retroceso */
@@ -166,6 +253,7 @@ PM.games.cannon = {
     }
 
     function hitShip(b) {
+      capJump = 1;
       st.combo++;
       var pts = 10 * Math.min(st.combo, 5);
       st.score += pts;
@@ -224,6 +312,8 @@ PM.games.cannon = {
 
     function update(dt) {
       st.t += dt;
+      var dq;
+      for (dq = 0; dq < deco.length; dq++) { deco[dq](st.t, dt); }
       var j;
       /* nubes y olas */
       for (j = 0; j < cl.length; j++) {

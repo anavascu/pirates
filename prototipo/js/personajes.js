@@ -110,3 +110,76 @@ PM.countdown = function (parent, onDone) {
   }
   show();
 };
+
+/* Captain Cheesy Toes de cuerpo entero, con los pies descalzos (y apestosos). Pies en (x, y). */
+PM.drawCaptain = function (parent, x, y, s) {
+  var el = PM.el, ink = '#3a1d00', g = el('g', { transform: 'translate(' + x + ',' + y + ') scale(' + (s || 1) + ')' }, parent);
+  var stink = el('g', { opacity: 0.7 }, g);
+  el('path', { d: 'M-60,-20 q-15,-25 0,-50 q15,-25 0,-50', fill: 'none', stroke: '#8bc34a', 'stroke-width': 9, 'stroke-linecap': 'round' }, stink);
+  el('path', { d: 'M60,-20 q15,-25 0,-50 q-15,-25 0,-50', fill: 'none', stroke: '#8bc34a', 'stroke-width': 9, 'stroke-linecap': 'round' }, stink);
+  var body = el('g', null, g);
+  el('rect', { x: -55, y: -95, width: 40, height: 80, rx: 12, fill: '#2d3561', stroke: ink, 'stroke-width': 5 }, body);
+  el('rect', { x: 15, y: -95, width: 40, height: 80, rx: 12, fill: '#2d3561', stroke: ink, 'stroke-width': 5 }, body);
+  /* pies descalzos con dedos */
+  el('ellipse', { cx: -45, cy: -8, rx: 34, ry: 14, fill: '#f0b48a', stroke: ink, 'stroke-width': 5 }, body);
+  el('ellipse', { cx: 45, cy: -8, rx: 34, ry: 14, fill: '#f0b48a', stroke: ink, 'stroke-width': 5 }, body);
+  var i;
+  for (i = 0; i < 4; i++) {
+    el('circle', { cx: -72 + i * 9, cy: -16, r: 6, fill: '#f0b48a', stroke: ink, 'stroke-width': 3 }, body);
+    el('circle', { cx: 45 + i * 9, cy: -16, r: 6, fill: '#f0b48a', stroke: ink, 'stroke-width': 3 }, body);
+  }
+  /* barrigon con casaca roja */
+  var arms = el('g', null, body);
+  el('rect', { x: -112, y: -235, width: 36, height: 110, rx: 18, fill: '#c1121f', stroke: ink, 'stroke-width': 5, transform: 'rotate(15,-94,-230)' }, arms);
+  el('rect', { x: 76, y: -235, width: 36, height: 110, rx: 18, fill: '#c1121f', stroke: ink, 'stroke-width': 5, transform: 'rotate(-15,94,-230)' }, arms);
+  el('ellipse', { cx: 0, cy: -165, rx: 95, ry: 92, fill: '#c1121f', stroke: ink, 'stroke-width': 6 }, body);
+  el('path', { d: 'M-30,-250 L0,-120 L30,-250 Z', fill: '#fffbe8', stroke: ink, 'stroke-width': 4 }, body);
+  el('rect', { x: -96, y: -120, width: 192, height: 24, fill: '#3a1d00' }, body);
+  el('rect', { x: -16, y: -124, width: 32, height: 32, rx: 4, fill: '#ffd23f', stroke: ink, 'stroke-width': 4 }, body);
+  for (i = 0; i < 3; i++) {
+    el('circle', { cx: -48, cy: -215 + i * 32, r: 8, fill: '#ffd23f', stroke: ink, 'stroke-width': 3 }, body);
+    el('circle', { cx: 48, cy: -215 + i * 32, r: 8, fill: '#ffd23f', stroke: ink, 'stroke-width': 3 }, body);
+  }
+  var head = el('g', null, body);
+  PM.drawCaptainHead(head, 0, -300, 0.95);
+  return { g: g, body: body, stink: stink, arms: arms };
+};
+
+/* Crackers, el loro (verde y rojo). Patas en (x, y). */
+PM.drawParrot = function (parent, x, y, s) {
+  var el = PM.el, ink = '#2a1200', g = el('g', { transform: 'translate(' + x + ',' + y + ') scale(' + (s || 1) + ')' }, parent);
+  var b = el('g', null, g);
+  el('path', { d: 'M-10,-30 L-40,40 L-20,42 L0,-20 Z', fill: '#1e88e5', stroke: ink, 'stroke-width': 4 }, b);
+  el('ellipse', { cx: 0, cy: -55, rx: 30, ry: 42, fill: '#2ecc40', stroke: ink, 'stroke-width': 5 }, b);
+  el('path', { d: 'M5,-75 Q40,-55 20,-20 Q0,-40 5,-75 Z', fill: '#e53935', stroke: ink, 'stroke-width': 4 }, b);
+  el('circle', { cx: 2, cy: -100, r: 26, fill: '#2ecc40', stroke: ink, 'stroke-width': 5 }, b);
+  el('path', { d: 'M-6,-125 q-6,-18 6,-26 M4,-124 q2,-20 16,-22', fill: 'none', stroke: '#e53935', 'stroke-width': 7, 'stroke-linecap': 'round' }, b);
+  el('circle', { cx: -6, cy: -106, r: 9, fill: '#fff', stroke: ink, 'stroke-width': 3 }, b);
+  el('circle', { cx: -8, cy: -105, r: 4, fill: '#111' }, b);
+  var beak = el('path', { d: 'M-22,-100 Q-44,-96 -36,-78 Q-30,-88 -18,-88 Z', fill: '#ffc107', stroke: ink, 'stroke-width': 4, 'stroke-linejoin': 'round' }, b);
+  el('path', { d: 'M-8,-14 v14 M8,-14 v14', stroke: '#ff9800', 'stroke-width': 6, 'stroke-linecap': 'round' }, g);
+  return { g: g, body: b, beak: beak };
+};
+
+/* Bocadillo de comic que sale y se va (p. ej. el loro: "Squawk!") */
+PM.speech = function (parent, x, y, s, secs) {
+  var g = PM.el('g', { transform: 'translate(' + x + ',' + y + ')' }, parent);
+  var w = 30 + s.length * 22;
+  PM.el('path', { d: 'M' + (-w / 2) + ',-70 h' + w + ' q20,0 20,20 v30 q0,20 -20,20 h-' + (w / 2 - 20) + ' l-20,25 l0,-25 h-' + (w / 2 - 20) + ' q-20,0 -20,-20 v-30 q0,-20 20,-20 z', fill: '#fff', stroke: '#3a1d00', 'stroke-width': 5 }, g);
+  PM.text(g, 0, -32, s, 38, '#3a1d00');
+  setTimeout(function () { if (g.parentNode) { g.parentNode.removeChild(g); } }, (secs || 1.5) * 1000);
+  return g;
+};
+
+/* Palmera (para islas). Base en (x, y). */
+PM.drawPalm = function (parent, x, y, s) {
+  var el = PM.el, ink = '#2a1200', g = el('g', { transform: 'translate(' + x + ',' + y + ') scale(' + (s || 1) + ')' }, parent);
+  el('path', { d: 'M-8,0 Q-20,-80 10,-160 L22,-158 Q-4,-80 10,0 Z', fill: '#a0632b', stroke: ink, 'stroke-width': 4 }, g);
+  var top = el('g', { transform: 'translate(16,-160)' }, g), a;
+  for (a = 0; a < 5; a++) {
+    el('path', { d: 'M0,0 Q50,-30 95,10 Q50,-8 0,0 Z', fill: a % 2 ? '#2ecc71' : '#27ae60', stroke: ink, 'stroke-width': 4, transform: 'rotate(' + (a * 72 - 20) + ')' }, top);
+  }
+  el('circle', { cx: 4, cy: 8, r: 10, fill: '#7a4a1e', stroke: ink, 'stroke-width': 3 }, top);
+  el('circle', { cx: 20, cy: 6, r: 10, fill: '#7a4a1e', stroke: ink, 'stroke-width': 3 }, top);
+  return { g: g, top: top };
+};

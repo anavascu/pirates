@@ -1,6 +1,6 @@
 /* Pirates Mystery - prototipo de minijuegos: elegir quien juega, elegir minijuego, jugar, ver resultado. ES5. */
 var PM = PM || {};
-PM.VERSION = 1;
+PM.VERSION = 2;
 
 (function () {
   var who = 0, game = 0, GAMES = ['cannon', 'snore'];

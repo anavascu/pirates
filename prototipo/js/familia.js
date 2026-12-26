@@ -30,6 +30,9 @@ PM.drawPirate = function (parent, m, x, y, s, mood) {
   var el = PM.el, R = m.kid ? 60 : 64, bodyH = Math.max(50, (m.h - 60) * 1.25), legH = bodyH * 0.42, torH = bodyH * 0.58;
   var bw = (m.kid ? 0.56 : 0.62) * R * (m.strong ? 1.25 : 1) * (m.thin ? 0.82 : 1);
   var g = el('g', { transform: 'translate(' + x + ',' + y + ') scale(' + (s || 1) + ')' }, parent);
+  var ty0 = -legH - torH;
+  /* el pelo largo va detras del cuerpo, para que no lo tape */
+  var hairBack = el('g', { transform: 'translate(0,' + (ty0 - R * 0.8) + ')' }, g);
   var body = el('g', null, g);
   var ink = '#3a1d00', sw = 5;
   /* piernas y botas */
@@ -54,20 +57,20 @@ PM.drawPirate = function (parent, m, x, y, s, mood) {
   el('circle', { cx: bw * 0.35, cy: -legH - 6, r: 8, fill: '#ffd23f', stroke: ink, 'stroke-width': 3 }, body);
   /* cabeza */
   var head = el('g', { transform: 'translate(0,' + (ty - R * 0.8) + ')' }, g);
-  PM.drawHead(head, m, R, mood);
+  PM.drawHead(head, m, R, mood, hairBack);
   return { g: g, body: body, head: head, R: R, top: ty - R * 1.9 };
 };
 
-PM.drawHead = function (head, m, R, mood) {
-  var el = PM.el, ink = '#3a1d00', sw = 5, h = m.hair;
+PM.drawHead = function (head, m, R, mood, back) {
+  var el = PM.el, ink = '#3a1d00', sw = 5, h = m.hair, hb = back || head;
   /* pelo de atras */
   if (m.style === 'long' || m.style === 'longkid') {
-    el('path', { d: 'M' + (-R * 1.05) + ',' + (-R * 0.2) + ' Q' + (-R * 1.2) + ',' + (R * 1.6) + ' ' + (-R * 0.5) + ',' + (R * 1.75) + ' L' + (R * 0.5) + ',' + (R * 1.75) + ' Q' + (R * 1.2) + ',' + (R * 1.6) + ' ' + (R * 1.05) + ',' + (-R * 0.2) + ' Z', fill: h, stroke: ink, 'stroke-width': sw }, head);
-    if (m.tips) { el('path', { d: 'M' + (-R * 1.12) + ',' + (R * 1.2) + ' Q' + (-R * 1.05) + ',' + (R * 1.65) + ' ' + (-R * 0.5) + ',' + (R * 1.72) + ' L' + (R * 0.5) + ',' + (R * 1.72) + ' Q' + (R * 1.05) + ',' + (R * 1.65) + ' ' + (R * 1.12) + ',' + (R * 1.2) + ' Z', fill: m.tips }, head); }
+    el('path', { d: 'M' + (-R * 1.05) + ',' + (-R * 0.2) + ' Q' + (-R * 1.2) + ',' + (R * 1.6) + ' ' + (-R * 0.5) + ',' + (R * 1.75) + ' L' + (R * 0.5) + ',' + (R * 1.75) + ' Q' + (R * 1.2) + ',' + (R * 1.6) + ' ' + (R * 1.05) + ',' + (-R * 0.2) + ' Z', fill: h, stroke: ink, 'stroke-width': sw }, hb);
+    if (m.tips) { el('path', { d: 'M' + (-R * 1.12) + ',' + (R * 1.2) + ' Q' + (-R * 1.05) + ',' + (R * 1.65) + ' ' + (-R * 0.5) + ',' + (R * 1.72) + ' L' + (R * 0.5) + ',' + (R * 1.72) + ' Q' + (R * 1.05) + ',' + (R * 1.65) + ' ' + (R * 1.12) + ',' + (R * 1.2) + ' Z', fill: m.tips }, hb); }
   } else if (m.style === 'shoulder') {
-    el('path', { d: 'M' + (-R * 1.08) + ',' + (-R * 0.2) + ' Q' + (-R * 1.2) + ',' + (R * 1.05) + ' ' + (-R * 0.8) + ',' + (R * 1.15) + ' L' + (R * 0.8) + ',' + (R * 1.15) + ' Q' + (R * 1.2) + ',' + (R * 1.05) + ' ' + (R * 1.08) + ',' + (-R * 0.2) + ' Z', fill: h, stroke: ink, 'stroke-width': sw }, head);
+    el('path', { d: 'M' + (-R * 1.08) + ',' + (-R * 0.2) + ' Q' + (-R * 1.2) + ',' + (R * 1.05) + ' ' + (-R * 0.8) + ',' + (R * 1.15) + ' L' + (R * 0.8) + ',' + (R * 1.15) + ' Q' + (R * 1.2) + ',' + (R * 1.05) + ' ' + (R * 1.08) + ',' + (-R * 0.2) + ' Z', fill: h, stroke: ink, 'stroke-width': sw }, hb);
   } else if (m.style === 'bob') {
-    el('path', { d: 'M' + (-R * 1.1) + ',' + (-R * 0.1) + ' Q' + (-R * 1.18) + ',' + (R * 0.75) + ' ' + (-R * 0.85) + ',' + (R * 0.8) + ' L' + (R * 0.85) + ',' + (R * 0.8) + ' Q' + (R * 1.18) + ',' + (R * 0.75) + ' ' + (R * 1.1) + ',' + (-R * 0.1) + ' Z', fill: h, stroke: ink, 'stroke-width': sw }, head);
+    el('path', { d: 'M' + (-R * 1.1) + ',' + (-R * 0.1) + ' Q' + (-R * 1.18) + ',' + (R * 0.75) + ' ' + (-R * 0.85) + ',' + (R * 0.8) + ' L' + (R * 0.85) + ',' + (R * 0.8) + ' Q' + (R * 1.18) + ',' + (R * 0.75) + ' ' + (R * 1.1) + ',' + (-R * 0.1) + ' Z', fill: h, stroke: ink, 'stroke-width': sw }, hb);
   }
   /* orejas (no se ven en Mami, Adelyn, Ander ni Maria) */
   if (m.style === 'side' || m.style === 'messy' || m.style === 'buzz') {

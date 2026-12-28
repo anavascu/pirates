@@ -1,12 +1,13 @@
 /* Pirates Mystery - el juego: titulo, jugadores, dialogos, cuaderno y orden de los turnos. ES5. */
 var PM = PM || {};
-PM.VERSION = 9;
+PM.VERSION = 10;
 
 (function () {
   var el = function (a, b, c) { return PM.el(a, b, c); };
   var ink = '#2a1200';
   var G = null;
   PM.G = function () { return G; };
+  PM.setG = function (g) { G = g; };
 
   /* ---------- Escena con decorado animado ---------- */
   var anims = [];
@@ -136,7 +137,7 @@ PM.VERSION = 9;
       PM.text(r, 800, 190, clues.slice(2).join('  \u2022  '), 27, '#c1121f');
     }
     var cards = [], cx = [330, 800, 1270], cy = [215, 520];
-    var focus = 0, ring = el('g', null, r), crossG = el('g', null, r);
+    var focus = 0, ring = el('g'), crossG = el('g');
     for (i = 0; i < 6; i++) {
       var s = PM.SUSPECTS[i], x = cx[i % 3], y = cy[Math.floor(i / 3)], g = el('g', null, r);
       el('rect', { x: x - 220, y: y, width: 440, height: 290, rx: 20, fill: '#fffbe8', stroke: '#8b5a2b', 'stroke-width': 4 }, g);
@@ -144,7 +145,7 @@ PM.VERSION = 9;
       PM.text(g, x + 50, y + 60, s.name, s.name.length > 12 ? 30 : 36, ink);
       PM.text(g, x + 50, y + 100, s.job, 28, '#6b4426');
       var lines = [];
-      if (G.known.sole) { lines.push({ t: 'Boots: ' + (c.sole[s.id] === 'star' ? 'star' : 'anchor'), sole: c.sole[s.id] }); }
+      if (G.known.sole && c.sole[s.id] === c.soleClue) { lines.push({ t: 'Boots MATCH the footprint!', hot: true }); }
       if (G.known.scarf) { lines.push({ t: 'Sash: ' + c.scarf[s.id] }); }
       var n = G.notes[s.id];
       if (n && n.saw) { lines.push({ t: 'Saw ' + PM.suspect(n.saw).name + ' sneaking!', hot: true }); }
@@ -156,10 +157,12 @@ PM.VERSION = 9;
       for (k = 0; k < lines.length; k++) {
         PM.text(g, x - 200, y + 160 + k * 31, lines[k].t, 25, lines[k].hot ? '#c1121f' : (lines[k].good ? '#2b9348' : '#1d3557'), { 'text-anchor': 'start' });
       }
-      if (G.known.sole) { PM.drawSoleIcon(g, x + 175, y + 225, 0.3, c.sole[s.id]); }
+      if (G.known.sole && c.sole[s.id] === c.soleClue) { PM.drawSoleIcon(g, x + 175, y + 225, 0.3, c.sole[s.id]); }
       cards.push({ x: x, y: y, id: s.id });
       (function (n2) { PM.clickable(g, function () { if (mode === 'vote') { focus = n2; toggle(); } }); }(i));
     }
+    r.appendChild(crossG);
+    r.appendChild(ring);
     var doneBtn = el('g', null, r);
     el('rect', { x: 650, y: 820, width: 300, height: 70, rx: 24, fill: '#2a9d8f', stroke: ink, 'stroke-width': 5 }, doneBtn);
     PM.text(doneBtn, 800, 868, mode === 'vote' ? 'Done!' : 'OK', 42, '#fff');
@@ -169,14 +172,21 @@ PM.VERSION = 9;
       var q;
       for (q = 0; q < 6; q++) {
         if (G.crossed[cards[q].id]) {
-          el('path', { d: 'M' + (cards[q].x - 190) + ',' + (cards[q].y + 30) + ' L' + (cards[q].x + 190) + ',' + (cards[q].y + 260) + ' M' + (cards[q].x + 190) + ',' + (cards[q].y + 30) + ' L' + (cards[q].x - 190) + ',' + (cards[q].y + 260), stroke: '#c1121f', 'stroke-width': 16, 'stroke-linecap': 'round', opacity: 0.8 }, crossG);
+          el('rect', { x: cards[q].x - 220, y: cards[q].y, width: 440, height: 290, rx: 20, fill: 'rgba(60,60,60,0.45)' }, crossG);
+          var stp = el('g', { transform: 'translate(' + cards[q].x + ',' + (cards[q].y + 160) + ') rotate(-12)' }, crossG);
+          el('rect', { x: -150, y: -44, width: 300, height: 74, rx: 12, fill: 'rgba(255,255,255,0.9)', stroke: '#2b9348', 'stroke-width': 8 }, stp);
+          PM.text(stp, 0, 14, 'INNOCENT', 50, '#2b9348');
+          el('path', { d: 'M' + (cards[q].x - 190) + ',' + (cards[q].y + 30) + ' L' + (cards[q].x + 190) + ',' + (cards[q].y + 260) + ' M' + (cards[q].x + 190) + ',' + (cards[q].y + 30) + ' L' + (cards[q].x - 190) + ',' + (cards[q].y + 260), stroke: '#c1121f', 'stroke-width': 16, 'stroke-linecap': 'round', opacity: 0.55 }, crossG);
         }
       }
     }
     function drawRing() {
       PM.clear(ring);
       if (mode !== 'vote') { return; }
-      if (focus < 6) { el('rect', { x: cards[focus].x - 232, y: cards[focus].y - 12, width: 464, height: 314, rx: 26, fill: 'none', stroke: '#ffb703', 'stroke-width': 10 }, ring); }
+      if (focus < 6) {
+        el('rect', { x: cards[focus].x - 232, y: cards[focus].y - 12, width: 464, height: 314, rx: 26, fill: 'rgba(255,183,3,0.18)', stroke: '#ff9f1c', 'stroke-width': 14 }, ring);
+        el('path', { d: 'M' + (cards[focus].x - 250) + ',' + (cards[focus].y + 145) + ' l-40,-28 v56 z', fill: '#ff9f1c', stroke: ink, 'stroke-width': 5 }, ring);
+      }
       else { el('rect', { x: 638, y: 808, width: 324, height: 94, rx: 30, fill: 'none', stroke: '#ffb703', 'stroke-width': 10 }, ring); }
     }
     function toggle() { G.crossed[cards[focus].id] = !G.crossed[cards[focus].id]; PM.sfx(G.crossed[cards[focus].id] ? 'hit' : 'move'); drawCross(); }

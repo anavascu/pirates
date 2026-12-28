@@ -54,7 +54,10 @@ PM.thinking = PM.thinking || {};
           el('path', { d: 'M' + (xs[q] + 56) + ',' + (Y + 20) + ' l10,12 l20,-22', fill: 'none', stroke: '#fff', 'stroke-width': 8, 'stroke-linecap': 'round' }, marks);
         }
       }
-      if (focus < 6) { el('rect', { x: xs[focus] - 110, y: Y - 10, width: 220, height: 230, rx: 30, fill: 'none', stroke: '#ffd23f', 'stroke-width': 10 }, ring); }
+      if (focus < 6) {
+        el('rect', { x: xs[focus] - 112, y: Y - 12, width: 224, height: 234, rx: 30, fill: 'rgba(255,210,63,0.35)', stroke: '#ffd23f', 'stroke-width': 12 }, ring);
+        el('path', { d: 'M' + xs[focus] + ',' + (Y - 18) + ' l-26,-40 h52 z', fill: '#ffd23f', stroke: ink, 'stroke-width': 5 }, ring);
+      }
       else { el('rect', { x: 1388, y: Y - 122, width: 204, height: 104, rx: 32, fill: 'none', stroke: '#ffd23f', 'stroke-width': 10 }, ring); }
     }
     function finish() { if (finished) { return; } finished = true; PM.stopVoice(); PM.clear(ring); onDone(sel, xs, Y); }
@@ -73,7 +76,7 @@ PM.thinking = PM.thinking || {};
   /* ---------- Where Were You? (mapa de la isla, por la tarde) ---------- */
   PM.thinking.whereWereYou = function (G, m, done) {
     PM.music('mystery');
-    var c = G.c, sc = PM.stage(null), r = sc.root, i;
+    var c = G.c, sc = PM.stage(null), r = sc.actors, i;
     el('rect', { x: 0, y: 0, width: 1600, height: 900, fill: '#1fb5c9' }, r);
     var waves = el('g', null, r);
     for (i = 0; i < 14; i++) { el('path', { d: 'M0,0 q15,-10 30,0 q15,10 30,0', fill: 'none', stroke: '#9be7ff', 'stroke-width': 4, transform: 'translate(' + ((i * 237) % 1550) + ',' + (40 + (i * 131) % 820) + ')' }, waves); }
@@ -117,8 +120,9 @@ PM.thinking = PM.thinking || {};
       }(c.alone[i]));
     }
     PM.talk(sc.ui, lines, function () {
+      PM.set(sc.actors, { transform: 'translate(260,-30) scale(0.68)' });
       var box = el('g', null, sc.ui);
-      el('rect', { x: 60, y: 470, width: 1480, height: 410, rx: 30, fill: 'rgba(20,10,40,0.6)' }, box);
+      el('rect', { x: 60, y: 560, width: 1480, height: 330, rx: 30, fill: 'rgba(20,10,40,0.7)' }, box);
       multiPick(box, c, 'Who was all alone?', function (sel, xs, Y) {
         var right = 0, j, ring = el('g', null, box);
         for (j = 0; j < 6; j++) {
@@ -132,7 +136,7 @@ PM.thinking = PM.thinking || {};
         G.known.alone = true;
         PM.talk(sc.ui, [right === 6 ? { who: 'narrator', id: 'ww_good', text: 'Exactly! Nobody saw these three this afternoon.' } : { who: 'narrator', id: 'ww_some', text: 'Hmm, look again! Nobody saw these three this afternoon.' }],
           function () { PM.notebook('view', done); });
-      });
+      }, 650);
       PM.say('ww_ask', 'Who was all alone, with nobody to see them? Press OK on each one!');
     });
   };
